@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSCE 232 · UoH | Software Engineering Study Hub</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+            scroll-behavior: smooth;
+        }
+        /* 3D Flashcard Flip */
+        .perspective {
+            perspective: 1200px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        /* Drawer slide animation */
+        .drawer-enter {
+            animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0.7; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Left: Course Badge & Title -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 text-[11px] font-extrabold tracking-wide border border-indigo-200/70 dark:border-indigo-800/60 shrink-0">
+                                CSCE 232 · UoH
+                            </span>
+                            <h1 class="text-sm sm:text-base font-extrabold truncate hidden sm:block">
+                                Software Engineering Study Hub
+                            </h1>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">
+                            University of Ha'il · Ian Sommerville (10 Chapters)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Center: Desktop Tab Switcher -->
+                <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
+                    <button onclick="switchTab('summaries')" data-tab="summaries" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+                        <i data-lucide="book-open" class="w-4 h-4"></i> Summaries
+                    </button>
+                    <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400">
+                        <i data-lucide="gallery-horizontal-end" class="w-4 h-4"></i> Flashcards
+                    </button>
+                    <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Quiz
+                    </button>
+                </nav>
+
+                <!-- Right: Progress Indicator & Theme Toggle -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+                        <i data-lucide="award" class="w-4 h-4 text-emerald-500"></i>
+                        <span id="navProgressText" class="text-xs font-bold text-slate-700 dark:text-slate-200">0 / 10 Chapters Reviewed</span>
+                    </div>
+                    <button onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="Toggle Light / Dark Mode">
+                        <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                        <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Tab Switcher -->
+        <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center gap-2 bg-slate-50/90 dark:bg-slate-900/90">
+            <button onclick="switchTab('summaries')" data-tab="summaries" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm">
+                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Summaries
+            </button>
+            <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300">
+                <i data-lucide="gallery-horizontal-end" class="w-3.5 h-3.5"></i> Flashcards
+            </button>
+            <button onclick="switchTab('quiz')" data-tab="quiz" class="nav-tab-mobile flex-1 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Quiz
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ========== TAB 1: SUMMARIES ========== -->
+        <section id="tab-summaries" class="space-y-6">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-indigo-600 via-indigo-700 to-blue-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-indigo-500/15 relative overflow-hidden">
+                <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute left-10 -top-10 w-48 h-48 bg-blue-400/20 rounded-full blur-xl pointer-events-none"></div>
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-2xl">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm border border-white/20">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-300"></i>
+                            Exam-Focused Study Guide · Ian Sommerville
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">CSCE 232 Software Engineering</h2>
+                        <p class="text-indigo-100 text-sm sm:text-base leading-relaxed">
+                            Concise chapter summaries, exam-trap comparison tables, interactive flashcards, and a 25-question practice quiz covering all 10 required chapters.
+                        </p>
+                    </div>
+                    <!-- Progress Card -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-4 sm:p-5 min-w-[260px]">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-indigo-100">Overall Study Progress</span>
+                            <span id="heroProgressPct" class="text-sm font-extrabold text-amber-300">0%</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-black/25 rounded-full overflow-hidden">
+                            <div id="heroProgressBar" class="h-full bg-gradient-to-r from-amber-300 to-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <p id="heroProgressSub" class="text-[11px] text-indigo-100/90 mt-2">0 / 10 chapters marked as reviewed.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Category Filter -->
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="chapterSearch" oninput="renderChapters()" placeholder="Search chapters, topics, UML, CMM, metrics..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm">
+                </div>
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                    <button onclick="setChapterFilter('all')" data-filter="all" class="ch-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm whitespace-nowrap">All (10)</button>
+                    <button onclick="setChapterFilter('core')" data-filter="core" class="ch-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400 whitespace-nowrap">Foundations (1–6)</button>
+                    <button onclick="setChapterFilter('impl')" data-filter="impl" class="ch-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400 whitespace-nowrap">Design & Evolution (7, 9)</button>
+                    <button onclick="setChapterFilter('mgmt')" data-filter="mgmt" class="ch-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400 whitespace-nowrap">Management & QA (22–24)</button>
+                </div>
+            </div>
+
+            <!-- Chapters Grid -->
+            <div id="chaptersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </section>
+
+        <!-- ========== TAB 2: FLASHCARDS ========== -->
+        <section id="tab-flashcards" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div>
+                    <h2 class="text-xl font-extrabold flex items-center gap-2">
+                        <i data-lucide="gallery-horizontal-end" class="w-5 h-5 text-indigo-600 dark:text-indigo-400"></i>
+                        Interactive Flashcards
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                        Click the card or press <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[11px] font-bold">Space</kbd> to flip. Use <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[11px] font-bold">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-[11px] font-bold">→</kbd> arrows to navigate.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="fcChapterSelect" class="text-xs font-bold text-slate-500 whitespace-nowrap">Filter:</label>
+                    <select id="fcChapterSelect" onchange="loadFlashcards()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="all">All Chapters</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="max-w-2xl mx-auto space-y-5">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
+                    <span id="fcCounter">Card 1 of 32</span>
+                    <span id="fcBadge" class="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300">Ch 1</span>
+                </div>
+
+                <!-- 3D Flip Card -->
+                <div class="perspective h-72 sm:h-80 cursor-pointer select-none" onclick="flipCard()">
+                    <div id="flashcard" class="flip-card w-full h-full">
+                        <div class="flip-card-inner shadow-xl rounded-3xl">
+                            <!-- Front -->
+                            <div class="flip-card-front bg-white dark:bg-slate-900 border-2 border-indigo-100 dark:border-slate-800 p-6 sm:p-8 flex flex-col items-center justify-center gap-4">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-3 py-1 rounded-full">Term / Prompt</span>
+                                <h3 id="fcFront" class="text-xl sm:text-2xl font-extrabold text-slate-800 dark:text-slate-100 leading-snug text-center"></h3>
+                                <p class="text-xs text-slate-400 flex items-center gap-1 mt-3">
+                                    <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Click or press Space to flip
+                                </p>
+                            </div>
+                            <!-- Back -->
+                            <div class="flip-card-back bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-6 sm:p-8 flex flex-col items-center justify-center gap-4 shadow-indigo-500/25">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">Answer / Explanation</span>
+                                <p id="fcBack" class="text-sm sm:text-base font-semibold leading-relaxed text-center"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex items-center justify-center gap-3 pt-2">
+                    <button onclick="prevCard()" class="px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 font-bold text-sm flex items-center gap-2 shadow-sm transition-all">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Previous
+                    </button>
+                    <button onclick="shuffleCards()" class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm flex items-center gap-1.5 transition-all" title="Shuffle Flashcards">
+                        <i data-lucide="shuffle" class="w-4 h-4"></i> Shuffle
+                    </button>
+                    <button onclick="nextCard()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center gap-2 shadow-md shadow-indigo-500/20 transition-all">
+                        Next <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 3: QUIZ ========== -->
+        <section id="tab-quiz" class="hidden space-y-6">
+            <div class="max-w-3xl mx-auto space-y-5">
+                <!-- Quiz Header -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold flex items-center gap-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-500"></i>
+                            Practice Exam Quiz
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">25 exam-style MCQs across all 10 chapters with instant explanations.</p>
+                    </div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <select id="quizChapterSelect" onchange="startQuiz()" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">All Chapters (25)</option>
+                        </select>
+                        <div class="text-center px-3.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-900/50">
+                            <span class="block text-[10px] font-bold uppercase text-indigo-600 dark:text-indigo-400">Score</span>
+                            <span id="quizScore" class="text-base font-extrabold text-indigo-700 dark:text-indigo-300">0</span>
+                        </div>
+                        <button onclick="startQuiz()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors" title="Restart Quiz">
+                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Active Card -->
+                <div id="quizCard" class="bg-white dark:bg-slate-900 rounded-2xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-md space-y-6">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-500">
+                        <span id="quizProgressText">Question 1 of 25</span>
+                        <span id="quizChapterTag" class="px-2.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">Chapter 1</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div id="quizProgressBar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 4%"></div>
+                    </div>
+
+                    <h3 id="quizQuestion" class="text-lg sm:text-xl font-bold leading-snug text-slate-800 dark:text-slate-100"></h3>
+
+                    <div id="quizOptions" class="grid grid-cols-1 gap-3"></div>
+
+                    <div id="quizExplanation" class="hidden p-4 rounded-xl text-sm leading-relaxed border"></div>
+
+                    <div class="flex justify-end pt-1">
+                        <button id="quizNextBtn" onclick="nextQuestion()" class="hidden px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm flex items-center gap-2 shadow-md">
+                            Next Question <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Results Screen -->
+                <div id="quizResult" class="hidden bg-white dark:bg-slate-900 rounded-3xl p-8 text-center border border-slate-200 dark:border-slate-800 shadow-lg space-y-5">
+                    <div class="w-20 h-20 mx-auto rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="award" class="w-10 h-10"></i>
+                    </div>
+                    <h3 class="text-2xl font-extrabold">Quiz Complete!</h3>
+                    <p id="finalScoreText" class="text-lg font-bold text-slate-600 dark:text-slate-300"></p>
+                    <p id="finalFeedbackText" class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto"></p>
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button onclick="startQuiz()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md flex items-center gap-2">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Retake Quiz
+                        </button>
+                        <button id="reviewMissedBtn" onclick="reviewMissedQuestions()" class="hidden px-6 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md flex items-center gap-2">
+                            <i data-lucide="eye" class="w-4 h-4"></i> Review Missed Questions
+                        </button>
+                    </div>
+                    <!-- Missed Questions List -->
+                    <div id="missedQuestionsContainer" class="hidden text-left space-y-4 pt-6 border-t border-slate-200 dark:border-slate-800 mt-4"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== SLIDE-OVER CHAPTER DRAWER ==================== -->
+    <div id="drawerBackdrop" onclick="closeDrawer()" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm"></div>
+    <aside id="chapterDrawer" class="fixed top-0 right-0 z-50 hidden h-full w-full max-w-2xl bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col drawer-enter">
+        <!-- Drawer Header -->
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/90 dark:bg-slate-900/90 shrink-0">
+            <div class="min-w-0">
+                <span id="drawerChNum" class="text-xs font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider"></span>
+                <h3 id="drawerTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white truncate"></h3>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="drawerCompleteBtn" onclick="toggleCurrentDrawerReview()" class="px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-colors"></button>
+                <button onclick="closeDrawer()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Close Drawer (Esc)">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Drawer Content -->
+        <div id="drawerContent" class="p-6 overflow-y-auto space-y-6 text-sm leading-relaxed flex-1"></div>
+    </aside>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400 mt-10">
+        <p class="font-semibold">CSCE 232 · Software Engineering Study Hub · University of Ha'il (UoH)</p>
+        <p class="mt-1">Based on Ian Sommerville's <em>Software Engineering</em> · Ready for GitHub Pages</p>
+    </footer>
+
+    <!-- ==================== DATA & APPLICATION LOGIC ==================== -->
+    <script>
+        // -------- 1. CHAPTER SUMMARIES (10 CHAPTERS) --------
+        const chapters = [
+            {
+                id: 1,
+                num: "Ch 1",
+                label: "Chapter 1",
+                category: "core",
+                title: "Introduction",
+                color: "from-indigo-500 to-blue-600",
+                overview: "Generic vs. customized software, essential attributes of good software, application types, and the ACM/IEEE Code of Ethics.",
+                tags: ["Generic vs Customized", "Attributes", "ACM/IEEE Ethics"],
+                bullets: [
+                    "<strong>Software Engineering:</strong> An engineering discipline covering all aspects of software production—from early system specification through maintenance and evolution—under organizational and financial constraints.",
+                    "<strong>Essential Attributes of Good Software:</strong> <em>Maintainability</em> (easy to evolve), <em>Dependability & Security</em> (reliable, safe, secure), <em>Efficiency</em> (no wasted memory/CPU), and <em>Acceptability</em> (understandable, usable, compatible).",
+                    "<strong>Core Process Activities:</strong> Specification, Development, Validation, and Evolution.",
+                    "<strong>Application Types:</strong> Stand-alone applications, interactive transaction-based systems, embedded control systems, batch processing, entertainment, modeling & simulation, data collection, and systems of systems.",
+                    "<strong>ACM/IEEE Code of Ethics (8 Principles):</strong> Public, Client & Employer, Product, Judgment, Management, Profession, Colleagues, and Self."
+                ],
+                comparison: {
+                    title: "Exam Trap: Generic vs. Customized Products",
+                    headers: ["Aspect", "Generic Products", "Customized Products"],
+                    rows: [
+                        ["Definition", "Stand-alone systems marketed and sold to any customer (e.g., MS Word, OS).", "Commissioned by a specific client for their unique needs (e.g., banking/hospital systems)."],
+                        ["Who owns the specification?", "The software developer / vendor.", "The customer / client."],
+                        ["Who decides changes?", "The developer (based on market demand).", "The customer (via change requests)."]
+                    ]
+                },
+                takeaways: [
+                    "Software costs are dominated by evolution/maintenance and system testing—not just coding.",
+                    "Always remember the 4 essential attributes: Maintainability, Dependability & Security, Efficiency, Acceptability."
+                ]
+            },
+            {
+                id: 2,
+                num: "Ch 2",
+                label: "Chapter 2",
+                category: "core",
+                title: "Software Processes",
+                color: "from-blue-500 to-cyan-600",
+                overview: "Plan-driven vs. agile processes, Waterfall, Incremental Development, Reuse/COTS, testing stages, prototyping, and SEI CMM levels.",
+                tags: ["Waterfall", "Incremental", "CMM Levels"],
+                bullets: [
+                    "<strong>Waterfall Model:</strong> Sequential, plan-driven phases (Requirements → Design → Implementation → Testing → Maintenance). Hard to accommodate change after the process is underway.",
+                    "<strong>Incremental Development:</strong> Interleaves specification, development, and validation across versions. Lower rework cost, faster customer feedback, and earlier delivery.",
+                    "<strong>Integration & Configuration (Reuse/COTS):</strong> Assembling systems from existing COTS components, libraries, or web services. Faster/cheaper, but may force requirement compromises and loss of control over component evolution.",
+                    "<strong>Validation Testing Stages:</strong> Component testing → System testing → Customer / Acceptance testing (real user data).",
+                    "<strong>Coping with Change:</strong> <em>Change anticipation</em> via throw-away prototypes (built to clarify requirements, then discarded) and <em>change tolerance</em> via incremental delivery.",
+                    "<strong>SEI CMM 5 Maturity Levels:</strong> 1. Initial → 2. Managed (Repeatable) → 3. Defined → 4. Quantitatively Managed → 5. Optimizing."
+                ],
+                comparison: {
+                    title: "Exam Trap: Waterfall vs. Incremental Development",
+                    headers: ["Aspect", "Waterfall Model", "Incremental Development"],
+                    rows: [
+                        ["Phase Flow", "Strictly sequential; next phase starts after previous ends.", "Interleaved specification, coding, and validation."],
+                        ["Handling Change", "Inflexible and expensive to change late.", "Lower cost to accommodate requirement changes."],
+                        ["Customer Feedback", "Often delayed until near final delivery.", "Continuous feedback after each increment."]
+                    ]
+                },
+                takeaways: [
+                    "The Waterfall model's biggest weakness is its inflexible partitioning, making late changes difficult.",
+                    "A throw-away prototype is discarded after clarifying requirements; it is NOT turned into the final system."
+                ]
+            },
+            {
+                id: 4,
+                num: "Ch 4",
+                label: "Chapter 4",
+                category: "core",
+                title: "Requirements Engineering",
+                color: "from-violet-500 to-purple-600",
+                overview: "User vs. system requirements, functional vs. non-functional requirements, SRS documents, validation, and change management cost.",
+                tags: ["SRS", "Functional vs Non-Functional", "Change Mgmt"],
+                bullets: [
+                    "<strong>Functional Requirements:</strong> Statements of services the system should provide, how it reacts to inputs, and how it behaves in particular situations.",
+                    "<strong>Non-Functional Requirements:</strong> Constraints on services/functions (Product, Organizational, and External). They often affect the entire system architecture.",
+                    "<strong>Domain Requirements:</strong> Constraints derived from the application domain itself (e.g., medical regulations, aviation safety standards).",
+                    "<strong>Goals vs. Verifiable Requirements:</strong> A goal is vague (e.g., 'system should be easy to use'), whereas a verifiable requirement is measurable (e.g., 'new staff can use the system after 4 hours of training').",
+                    "<strong>SRS (Software Requirements Specification):</strong> Must specify <strong>WHAT</strong> the system should do—never <strong>HOW</strong> it should be implemented.",
+                    "<strong>Cost of Errors:</strong> Fixing a requirements error after delivery can cost up to <strong>100×</strong> more than fixing it during specification.",
+                    "<strong>Change Management Stages:</strong> 1. Problem analysis & change specification → 2. Change analysis & costing → 3. Change implementation."
+                ],
+                comparison: {
+                    title: "Exam Trap: User Requirements vs. System Requirements",
+                    headers: ["Aspect", "User Requirements", "System Requirements"],
+                    rows: [
+                        ["Audience", "Clients, managers, non-technical stakeholders.", "Developers, engineers, contractors."],
+                        ["Style", "Natural language + high-level diagrams.", "Detailed, structured technical specification (often a contract)."],
+                        ["Detail Level", "Abstract overview of services and constraints.", "Exact inputs, outputs, exceptions, and performance metrics."]
+                    ]
+                },
+                takeaways: [
+                    "Non-functional requirements are harder to test unless rewritten as verifiable, measurable metrics.",
+                    "SRS answers WHAT, not HOW."
+                ]
+            },
+            {
+                id: 5,
+                num: "Ch 5",
+                label: "Chapter 5",
+                category: "core",
+                title: "System Modeling",
+                color: "from-emerald-500 to-teal-600",
+                overview: "The 5 essential UML diagrams, context/interaction/structural/behavioral perspectives, and Model-Driven Engineering (MDE).",
+                tags: ["UML Diagrams", "Class & Sequence", "MDE"],
+                bullets: [
+                    "<strong>Context Models:</strong> Illustrate system boundaries and external interacting systems (not detailed internal workflows).",
+                    "<strong>Interaction Models:</strong> <em>Use Case Diagrams</em> (actors and high-level tasks) and <em>Sequence Diagrams</em> (time-ordered messages between objects).",
+                    "<strong>Structural Models:</strong> <em>Class Diagrams</em> showing classes, attributes, associations, multiplicities, <em>generalization</em> (inheritance / is-a), and <em>aggregation</em> (whole-part / has-a).",
+                    "<strong>Behavioral Models:</strong> <em>Data-driven</em> models using Activity Diagrams (e.g., insulin pump data processing) and <em>Event-driven</em> models using State Machine Diagrams (e.g., microwave oven states).",
+                    "<strong>Model-Driven Engineering (MDE):</strong> Approach where abstract models (CIM, PIM, PSM) are the primary outputs and are transformed into executable code."
+                ],
+                comparison: {
+                    title: "Exam Trap: The 5 Essential UML Diagrams",
+                    headers: ["UML Diagram", "Perspective", "What It Shows"],
+                    rows: [
+                        ["Activity Diagram", "Behavioral (Data-driven)", "Activities and data flow in a process."],
+                        ["Use Case Diagram", "Interaction", "Interactions between the system and external actors."],
+                        ["Sequence Diagram", "Interaction", "Order of messages between objects over time."],
+                        ["Class Diagram", "Structural", "Classes, associations, generalization, aggregation."],
+                        ["State Diagram", "Behavioral (Event-driven)", "System response to internal and external events."]
+                    ]
+                },
+                takeaways: [
+                    "Generalization = 'is-a' (inheritance). Aggregation = 'has-a' (part-of).",
+                    "Microwave oven = State Machine Diagram (event-driven). Insulin pump pipeline = Activity Diagram (data-driven)."
+                ]
+            },
+            {
+                id: 6,
+                num: "Ch 6",
+                label: "Chapter 6",
+                category: "core",
+                title: "Architectural Design",
+                color: "from-amber-500 to-orange-600",
+                overview: "Role of software architecture, the 4+1 View Model, four classic architectural patterns, and application architectures.",
+                tags: ["4+1 View Model", "Layered", "Pipe & Filter"],
+                bullets: [
+                    "<strong>Role of Architecture:</strong> Bridges requirements engineering and detailed design; strongly impacts non-functional attributes (performance, security, safety, availability, maintainability).",
+                    "<strong>4+1 View Model:</strong> <em>Logical view</em> (abstractions/objects), <em>Process view</em> (runtime interacting processes), <em>Development view</em> (software decomposition for programmers), <em>Physical view</em> (hardware mapping), tied together by <em>+1 Use Cases/Scenarios</em>.",
+                    "<strong>Application Architectures:</strong> Data processing (batch), Transaction processing, Event processing, and Language processing (compilers/interpreters)."
+                ],
+                comparison: {
+                    title: "Architectural Patterns Comparison",
+                    headers: ["Pattern", "Core Idea", "Best Fit / Example"],
+                    rows: [
+                        ["Layered", "Organizes system into layers; each layer serves only the layer above it.", "Operating systems, enterprise apps."],
+                        ["Repository", "Shared data held in a central database accessed by all subsystems.", "IDEs, CAD tools, compiler symbol tables."],
+                        ["Client-Server", "Stand-alone servers provide services requested by clients over a network.", "Web apps, digital libraries, banking."],
+                        ["Pipe and Filter", "Data flows through sequential filters that transform it step by step.", "Compilers, signal/batch data processing."]
+                    ]
+                },
+                takeaways: [
+                    "The '+1' in the 4+1 View Model represents Use Cases / Scenarios that validate the other 4 views.",
+                    "Repository centralizes data; Pipe-and-Filter transforms data sequentially."
+                ]
+            },
+            {
+                id: 7,
+                num: "Ch 7",
+                label: "Chapter 7",
+                category: "impl",
+                title: "Design & Implementation",
+                color: "from-rose-500 to-pink-600",
+                overview: "Design patterns (Observer, Façade, Iterator, Decorator), reuse levels, configuration management, host-target dev, and open source.",
+                tags: ["Design Patterns", "Config Mgmt", "Open Source"],
+                bullets: [
+                    "<strong>4 Essential Elements of a Design Pattern:</strong> <em>Name</em>, <em>Problem</em>, <em>Solution</em>, and <em>Consequences</em> (results and trade-offs).",
+                    "<strong>Common Design Patterns:</strong> <em>Observer</em> (decouples state from displays), <em>Façade</em> (simplified unified interface to a complex subsystem), <em>Iterator</em> (sequential access to collection elements), <em>Decorator</em> (adds responsibilities dynamically).",
+                    "<strong>4 Reuse Levels:</strong> Abstraction level → Object level → Component level → System level.",
+                    "<strong>Configuration Management:</strong> Includes <em>Version management</em>, <em>System integration</em>, and <em>Problem tracking</em>.",
+                    "<strong>Host-Target Development:</strong> Software is developed on a host computer and transferred to a target platform for execution (common in embedded systems).",
+                    "<strong>Open Source Development:</strong> Source code is published for community review, reuse, and contribution."
+                ],
+                comparison: {
+                    title: "Exam Trap: Common Design Patterns",
+                    headers: ["Pattern", "Core Purpose"],
+                    rows: [
+                        ["Observer", "Notify multiple dependent objects automatically when state changes."],
+                        ["Façade", "Provide a single simplified interface to a complex subsystem."],
+                        ["Iterator", "Traverse elements of a collection without exposing its internal representation."],
+                        ["Decorator", "Attach additional behavior to an object dynamically at runtime."]
+                    ]
+                },
+                takeaways: [
+                    "Memorize the 4 pattern elements: Name, Problem, Solution, Consequences (budget is NOT one of them).",
+                    "Host = where you code/build. Target = where the software executes."
+                ]
+            },
+            {
+                id: 9,
+                num: "Ch 9",
+                label: "Chapter 9",
+                category: "impl",
+                title: "Software Evolution",
+                color: "from-slate-600 to-slate-800",
+                overview: "Evolution lifecycle, legacy system assessment matrix, maintenance types, and reengineering vs. refactoring.",
+                tags: ["Legacy Systems", "Maintenance", "Refactoring"],
+                bullets: [
+                    "<strong>Evolution Lifecycle:</strong> 1. <em>Evolution</em> (active feature changes) → 2. <em>Servicing</em> (minor fixes/patches only) → 3. <em>Phase-out / Retirement</em> (frozen before replacement).",
+                    "<strong>Legacy System Components:</strong> Hardware, support software, application software, application data, business processes, and business policies/rules.",
+                    "<strong>3 Maintenance Types:</strong> <em>Fault repairs</em> (bug fixes), <em>Environmental adaptation</em> (OS/hardware changes), and <em>Functionality addition/modification</em> (most expensive—new requirements).",
+                    "<strong>Maintenance Cost:</strong> Typically 2× to 100× the original development cost depending on system age and documentation."
+                ],
+                comparison: {
+                    title: "Exam Trap: Legacy Matrix & Reengineering vs. Refactoring",
+                    headers: ["Concept / Quadrant", "Condition", "Recommended Action / Definition"],
+                    rows: [
+                        ["High Business Value / High Quality", "Critical & well-built", "Continue normal evolution/maintenance."],
+                        ["High Business Value / Low Quality", "Critical but brittle", "Re-engineer or replace with a new/COTS system."],
+                        ["Low Business Value / Low Quality", "Not critical & poor quality", "Scrap (retire) the system."],
+                        ["Reengineering vs. Refactoring", "Restructuring scope", "Reengineering modernizes legacy systems; Refactoring improves code structure WITHOUT changing external behavior."]
+                    ]
+                },
+                takeaways: [
+                    "Refactoring is preventative maintenance: internal structure improves, external behavior stays identical.",
+                    "Low value + low quality = Scrap."
+                ]
+            },
+            {
+                id: 22,
+                num: "Ch 22",
+                label: "Chapter 22",
+                category: "mgmt",
+                title: "Project Management",
+                color: "from-sky-500 to-indigo-600",
+                overview: "Risk management categories and cycle, people management principles, motivation (Maslow), and team member orientations.",
+                tags: ["Risk Mgmt", "People & Teams", "Maslow"],
+                bullets: [
+                    "<strong>Universal PM Activities:</strong> Project planning, risk management, and people management.",
+                    "<strong>Risk Categories:</strong> <em>Project risks</em> (affect schedule/resources/budget), <em>Product risks</em> (affect software quality/performance), and <em>Business risks</em> (affect the organization).",
+                    "<strong>Risk Management Process:</strong> Identification → Analysis (probability & seriousness) → Planning (<em>Avoidance</em>, <em>Minimization</em>, <em>Contingency</em>) → Monitoring.",
+                    "<strong>People Management Factors:</strong> Consistency (fairness), Respect, Inclusion, and Honesty.",
+                    "<strong>Maslow's Needs in Teams:</strong> Social needs, Esteem needs, and Self-realization needs.",
+                    "<strong>Team Member Types:</strong> <em>Task-oriented</em> (focused on work), <em>Self-oriented</em> (focused on personal success), and <em>Interaction-oriented</em> (focused on group harmony)."
+                ],
+                comparison: {
+                    title: "Exam Trap: Risk Planning Strategies",
+                    headers: ["Strategy", "How It Works"],
+                    rows: [
+                        ["Avoidance", "Reduce the probability that the risk will arise."],
+                        ["Minimization", "Reduce the impact/damage if the risk does occur."],
+                        ["Contingency Plan", "Prepare a fallback plan in case the worst happens."]
+                    ]
+                },
+                takeaways: [
+                    "Project risks hit schedule/budget; Product risks hit quality/performance; Business risks hit the company.",
+                    "Always know the 4 risk stages: Identify → Analyze → Plan → Monitor."
+                ]
+            },
+            {
+                id: 23,
+                num: "Ch 23",
+                label: "Chapter 23",
+                category: "mgmt",
+                title: "Project Planning",
+                color: "from-teal-500 to-emerald-600",
+                overview: "Three planning stages, scheduling artifacts, milestones vs. deliverables, and cost/effort estimation techniques.",
+                tags: ["Milestones", "Deliverables", "COCOMO"],
+                bullets: [
+                    "<strong>3 Planning Stages:</strong> 1. <em>Proposal stage</em> (bidding for a contract), 2. <em>Startup stage</em> (initial plan & staffing), 3. <em>Development stage</em> (updating plan as progress occurs).",
+                    "<strong>Scheduling Tools:</strong> Work breakdown structures, activity bar charts (Gantt), and staff allocation charts.",
+                    "<strong>Brooks' Law Note:</strong> Adding people to a late software project often makes it even later due to onboarding and communication overhead."
+                ],
+                comparison: {
+                    title: "Exam Trap: Milestone vs. Deliverable & Estimation",
+                    headers: ["Term A", "Term B", "Key Distinction"],
+                    rows: [
+                        ["Milestone", "Deliverable", "Milestone is an internal progress checkpoint for managers; Deliverable is a work product formally delivered to the customer."],
+                        ["Experience-based Estimation", "Algorithmic Cost Modeling", "Experience-based relies on manager judgment from past projects; Algorithmic uses mathematical formulas (e.g., COCOMO) based on system size."]
+                    ]
+                },
+                takeaways: [
+                    "Deliverable goes to the CUSTOMER; Milestone stays INTERNAL for project tracking.",
+                    "Algorithmic cost models (like COCOMO) estimate effort using size-based equations."
+                ]
+            },
+            {
+                id: 24,
+                num: "Ch 24",
+                label: "Chapter 24",
+                category: "mgmt",
+                title: "Quality Management",
+                color: "from-fuchsia-500 to-purple-700",
+                overview: "Quality assurance concerns, standards, dynamic vs. static product metrics, and fan-in/fan-out complexity.",
+                tags: ["QA", "Dynamic vs Static", "Fan-in / Fan-out"],
+                bullets: [
+                    "<strong>3 Core Concerns of Quality Management:</strong> Organizational-level quality standards, Project-level processes, and the Project Quality Plan.",
+                    "<strong>Quality Assurance (QA):</strong> Focuses heavily on ensuring software meets non-functional expectations (reliability, usability, maintainability) and adheres to standards.",
+                    "<strong>Fan-in:</strong> Number of functions/components that call a given component. High fan-in means high reuse and high dependency.",
+                    "<strong>Fan-out:</strong> Number of functions/components called by a given component. High fan-out indicates higher complexity and harder maintenance."
+                ],
+                comparison: {
+                    title: "Exam Trap: Dynamic vs. Static Product Metrics",
+                    headers: ["Metric Type", "When Measured?", "Examples & Purpose"],
+                    rows: [
+                        ["Dynamic Metrics", "During program execution (runtime).", "Response time, number of failures/bugs. Assess efficiency & reliability."],
+                        ["Static Metrics", "Without executing the code (from design/source).", "Lines of code (LOC), fan-in/fan-out, cyclomatic complexity. Assess understandability & maintainability."]
+                    ]
+                },
+                takeaways: [
+                    "Dynamic = Runtime (execution). Static = Code/Design (no execution).",
+                    "High fan-out usually signals excessive complexity and lower maintainability."
+                ]
+            }
+        ];
+
+        // -------- 2. FLASHCARDS (32 HIGH-YIELD CARDS) --------
+        const allFlashcards = [
+            { ch: "Ch 1", front: "Generic vs. Customized Products", back: "Generic: sold to any customer; developer owns the specification. Customized: commissioned for one client; customer owns the specification." },
+            { ch: "Ch 1", front: "4 Essential Attributes of Good Software", back: "1. Maintainability  2. Dependability & Security  3. Efficiency  4. Acceptability." },
+            { ch: "Ch 1", front: "4 Fundamental Software Process Activities", back: "Specification, Development, Validation, and Evolution." },
+            { ch: "Ch 1", front: "ACM/IEEE Code of Ethics (8 Principles)", back: "Public, Client & Employer, Product, Judgment, Management, Profession, Colleagues, and Self." },
+            { ch: "Ch 2", front: "Main Drawback of the Waterfall Model", back: "Inflexible partitioning between sequential phases makes it difficult and costly to accommodate changes after work starts." },
+            { ch: "Ch 2", front: "Incremental Development Advantages", back: "Lower cost of accommodating changes, easier/faster customer feedback, and earlier software delivery." },
+            { ch: "Ch 2", front: "COTS / Reuse-Oriented Engineering Trade-off", back: "Faster and cheaper with lower risk, but may require compromising requirements and losing control over component evolution." },
+            { ch: "Ch 2", front: "3 Validation Testing Stages", back: "Component testing → System testing → Customer / Acceptance testing." },
+            { ch: "Ch 2", front: "Throw-away Prototype", back: "A prototype built specifically to clarify unclear requirements with the customer and then discarded before final system development." },
+            { ch: "Ch 2", front: "SEI CMM 5 Maturity Levels", back: "1. Initial  2. Managed (Repeatable)  3. Defined  4. Quantitatively Managed  5. Optimizing." },
+            { ch: "Ch 4", front: "User vs. System Requirements", back: "User: natural language + diagrams for clients. System: detailed, structured technical specifications (often used as a contract)." },
+            { ch: "Ch 4", front: "Functional vs. Non-Functional Requirements", back: "Functional: services/behavior the system provides. Non-functional: constraints/properties (speed, security, reliability)." },
+            { ch: "Ch 4", front: "Goal vs. Verifiable Requirement", back: "Goal: vague intent (e.g., 'easy to use'). Verifiable requirement: measurable target (e.g., 'usable after 4 hours of training')." },
+            { ch: "Ch 4", front: "What should an SRS describe?", back: "WHAT the system should do—not HOW it should be implemented." },
+            { ch: "Ch 4", front: "Cost of Fixing Requirements Errors Post-Delivery", back: "Up to 100× the cost of fixing the same error during requirements specification." },
+            { ch: "Ch 5", front: "5 Essential UML Diagram Types", back: "Activity, Use Case, Sequence, Class, and State Machine Diagrams." },
+            { ch: "Ch 5", front: "Context Models", back: "Show the boundaries of a system and which external systems interact with it (not internal business workflows)." },
+            { ch: "Ch 5", front: "Generalization vs. Aggregation (UML)", back: "Generalization = Inheritance ('is-a'). Aggregation = Whole-part relationship ('has-a')." },
+            { ch: "Ch 5", front: "Data-driven vs. Event-driven Modeling", back: "Data-driven uses Activity Diagrams (e.g., insulin pump). Event-driven uses State Diagrams (e.g., microwave oven)." },
+            { ch: "Ch 5", front: "Model-Driven Engineering (MDE)", back: "Development approach where abstract models—not direct source code—are the primary outputs transformed into executable systems." },
+            { ch: "Ch 6", front: "4 + 1 View Model", back: "Logical, Process, Development, and Physical views, tied together by Use Cases / Scenarios (+1)." },
+            { ch: "Ch 6", front: "Repository Architecture", back: "All shared data is stored in a central database/repository accessed and updated by multiple subsystems." },
+            { ch: "Ch 6", front: "Pipe and Filter Architecture", back: "Data flows sequentially through a chain of filters; each filter transforms the data and passes it to the next." },
+            { ch: "Ch 7", front: "4 Elements of a Design Pattern", back: "Name, Problem, Solution, and Consequences." },
+            { ch: "Ch 7", front: "Observer vs. Façade Pattern", back: "Observer decouples object state from dependent displays. Façade provides a simplified unified interface to a complex subsystem." },
+            { ch: "Ch 7", front: "Host-Target Development", back: "Developing software on a host machine and deploying/running it on a separate target platform." },
+            { ch: "Ch 9", front: "Evolution vs. Servicing vs. Phase-out", back: "Evolution: active feature changes. Servicing: minor bug/env fixes only. Phase-out: frozen system awaiting retirement." },
+            { ch: "Ch 9", front: "Reengineering vs. Refactoring", back: "Reengineering modernizes/restructures legacy systems. Refactoring improves internal code structure without changing external behavior." },
+            { ch: "Ch 22", front: "Project vs. Product vs. Business Risks", back: "Project: hits schedule/budget. Product: hits quality/performance. Business: hits the organization itself." },
+            { ch: "Ch 22", front: "3 Risk Planning Strategies", back: "Avoidance (lower probability), Minimization (lower impact), and Contingency plans (fallback actions)." },
+            { ch: "Ch 23", front: "Milestone vs. Deliverable", back: "Milestone: internal checkpoint for tracking progress. Deliverable: formal work product handed over to the customer." },
+            { ch: "Ch 24", front: "Dynamic vs. Static Product Metrics", back: "Dynamic: measured at runtime (response time, failures). Static: measured from code/design without execution (LOC, fan-in/fan-out)." }
+        ];
+
+        // -------- 3. QUIZ QUESTIONS (25 EXAM-STYLE MCQs) --------
+        const quizQuestions = [
+            { ch: "Ch 1", q: "In Generic Products, who owns and controls the software specification?", opts: ["The individual customer", "The software developer / vendor", "A government regulator", "The hardware manufacturer"], ans: 1, exp: "In generic products (e.g., MS Word), the developer decides what features go into the product and sells it to any customer." },
+            { ch: "Ch 1", q: "Which of the following is NOT one of the 4 essential attributes of good software?", opts: ["Maintainability", "Efficiency", "Acceptability", "Open Source Licensing"], ans: 3, exp: "The 4 essential attributes are Maintainability, Dependability & Security, Efficiency, and Acceptability." },
+            { ch: "Ch 1", q: "Which principle is listed FIRST in the ACM/IEEE Code of Ethics?", opts: ["SELF", "PUBLIC", "MANAGEMENT", "PRODUCT"], ans: 1, exp: "The first principle is PUBLIC: software engineers shall act consistently with the public interest." },
+            { ch: "Ch 2", q: "What is the main drawback of the Waterfall software process model?", opts: ["It omits testing entirely", "It is inflexible and struggles with late changes", "It cannot be used for large systems", "It relies on throw-away prototypes"], ans: 1, exp: "Because phases are strictly sequential, going back to accommodate requirement changes is expensive and difficult." },
+            { ch: "Ch 2", q: "Which SEI CMM level represents the highest degree of process maturity?", opts: ["Initial", "Defined", "Quantitatively Managed", "Optimizing"], ans: 3, exp: "Level 5 (Optimizing) focuses on continuous process improvement using quantitative feedback." },
+            { ch: "Ch 2", q: "Which testing stage involves testing the system with real data supplied by the customer?", opts: ["Unit testing", "Component testing", "Acceptance / Customer testing", "Static analysis"], ans: 2, exp: "Acceptance testing is the final validation stage conducted with the customer using real-world data." },
+            { ch: "Ch 4", q: "A Software Requirements Specification (SRS) document should primarily describe:", opts: ["HOW the system will be coded", "WHAT the system should do", "Which IDE developers must use", "Programmer salary tiers"], ans: 1, exp: "An SRS specifies WHAT services and constraints are required, not HOW to implement them." },
+            { ch: "Ch 4", q: "Fixing a requirements error after system delivery can cost roughly how much compared to fixing it early?", opts: ["The same cost", "2× more", "5× more", "Up to 100× more"], ans: 3, exp: "Sommerville notes that requirements errors discovered after delivery can cost up to 100× more to fix." },
+            { ch: "Ch 4", q: "Which of the following is a NON-FUNCTIONAL requirement?", opts: ["Print a patient receipt", "Search records by doctor ID", "System must respond in under 2 seconds", "Add a new patient profile"], ans: 2, exp: "Response time is a performance constraint on the system, making it a non-functional requirement." },
+            { ch: "Ch 5", q: "Which UML diagram shows the time-ordered sequence of messages between objects?", opts: ["Class Diagram", "Sequence Diagram", "State Diagram", "Context Model"], ans: 1, exp: "Sequence diagrams model interaction over time, showing messages passed between objects." },
+            { ch: "Ch 5", q: "The microwave oven example is typically used to illustrate which modeling approach?", opts: ["Event-driven (State Machine Diagram)", "Data-driven (Activity Diagram)", "Structural (Class Diagram)", "Context modeling"], ans: 0, exp: "A microwave responds to button presses and timer events, making it a classic event-driven state machine model." },
+            { ch: "Ch 5", q: "In a UML Class Diagram, the relationship between 'HospitalDoctor' and 'Doctor' represents:", opts: ["Aggregation (has-a)", "Generalization / Inheritance (is-a)", "Sequence", "Data flow"], ans: 1, exp: "A HospitalDoctor 'is-a' Doctor, which is modeled using generalization (inheritance)." },
+            { ch: "Ch 6", q: "Which architectural pattern stores all shared data in a central database accessed by subsystems?", opts: ["Layered", "Pipe and Filter", "Repository", "Client-Server"], ans: 2, exp: "Repository architecture centralizes shared data so subsystems communicate through the repository." },
+            { ch: "Ch 6", q: "In the 4+1 View Model, what does the '+1' represent?", opts: ["Database schemas", "Use Cases / Scenarios", "Unit tests", "Lines of code"], ans: 1, exp: "Scenarios / Use Cases (+1) tie together and validate the Logical, Process, Development, and Physical views." },
+            { ch: "Ch 7", q: "Which design pattern provides a single simplified interface to a complex subsystem?", opts: ["Observer", "Iterator", "Façade", "Decorator"], ans: 2, exp: "Façade hides subsystem complexity behind a unified, easy-to-use interface." },
+            { ch: "Ch 7", q: "Which of the following is NOT one of the 4 essential elements of a design pattern?", opts: ["Name", "Problem", "Solution", "Budget"], ans: 3, exp: "The 4 elements are Name, Problem, Solution, and Consequences." },
+            { ch: "Ch 7", q: "What does 'Host-Target Development' mean?", opts: ["Developing software on one computer and executing it on another", "Skipping the testing phase", "Using open-source libraries only", "Outsourcing requirements engineering"], ans: 0, exp: "Common in embedded systems, code is built on a host machine and deployed onto a target platform." },
+            { ch: "Ch 9", q: "Improving the internal structure of code WITHOUT changing its external behavior is called:", opts: ["Fault repair", "Refactoring", "Phase-out", "Retirement"], ans: 1, exp: "Refactoring is preventative maintenance that cleans up code structure while preserving external behavior." },
+            { ch: "Ch 9", q: "According to the legacy system matrix, what should be done with a LOW business value, LOW quality system?", opts: ["Re-engineer immediately", "Continue normal evolution", "Scrap (retire) the system", "Add more features"], ans: 2, exp: "If a legacy system provides low business value and has poor quality, it should be scrapped." },
+            { ch: "Ch 22", q: "A risk that threatens the project schedule or budget is classified as a:", opts: ["Product risk", "Project risk", "Business risk", "Security risk"], ans: 1, exp: "Project risks affect the project schedule, resources, or budget." },
+            { ch: "Ch 22", q: "Which type of team member focuses primarily on solving problems and completing assigned work?", opts: ["Self-oriented", "Task-oriented", "Interaction-oriented", "Passive"], ans: 1, exp: "Task-oriented members prioritize accomplishing the team's technical work." },
+            { ch: "Ch 23", q: "What is the key difference between a Milestone and a Deliverable?", opts: ["They are identical terms", "A Deliverable goes to the customer; a Milestone is an internal checkpoint", "A Milestone goes to the customer; a Deliverable is internal", "Deliverables are only written in UML"], ans: 1, exp: "Milestones track internal progress for managers; Deliverables are formal outputs handed to the customer." },
+            { ch: "Ch 23", q: "Using mathematical formulas based on system size (e.g., COCOMO) to estimate effort is called:", opts: ["Experience-based estimation", "Algorithmic cost modeling", "Throw-away prototyping", "Waterfall planning"], ans: 1, exp: "Algorithmic cost modeling uses size-based equations such as COCOMO." },
+            { ch: "Ch 24", q: "Which of the following is a STATIC product metric?", opts: ["Runtime response time", "Number of failures per hour", "Fan-in / Fan-out", "CPU utilization during load test"], ans: 2, exp: "Static metrics (like LOC and fan-in/fan-out) are collected from code/design without executing the program." },
+            { ch: "Ch 24", q: "A high Fan-out value for a function generally indicates:", opts: ["The function calls many other functions (higher complexity)", "The function is never called", "The code has zero bugs", "Runtime performance is optimal"], ans: 0, exp: "Fan-out counts how many components a function calls; high fan-out indicates higher complexity." }
+        ];
+
+        // -------- 4. APPLICATION STATE --------
+        let reviewedChapters = JSON.parse(localStorage.getItem('csce232_en_reviewed') || '[]');
+        let currentChapterFilter = 'all';
+        let activeDrawerId = null;
+
+        // Flashcards state
+        let filteredCards = [...allFlashcards];
+        let fcIndex = 0;
+
+        // Quiz state
+        let activeQuizList = [...quizQuestions];
+        let qIndex = 0;
+        let qScore = 0;
+        let qAnswered = false;
+        let missedQuestions = [];
+
+        // -------- 5. INITIALIZATION --------
+        window.onload = function () {
+            initTheme();
+            renderChapters();
+            updateProgressUI();
+            populateChapterDropdowns();
+            loadFlashcards();
+            startQuiz();
+            lucide.createIcons();
+
+            // Keyboard shortcuts for Flashcards & Drawer
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !document.getElementById('chapterDrawer').classList.contains('hidden')) {
+                    closeDrawer();
+                    return;
+                }
+                const fcVisible = !document.getElementById('tab-flashcards').classList.contains('hidden');
+                if (!fcVisible) return;
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    flipCard();
+                } else if (e.key === 'ArrowRight') {
+                    nextCard();
+                } else if (e.key === 'ArrowLeft') {
+                    prevCard();
+                }
+            });
+        };
+
+        // -------- 6. THEME --------
+        function initTheme() {
+            const saved = localStorage.getItem('csce232_en_theme');
+            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        }
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            localStorage.setItem('csce232_en_theme', html.classList.contains('dark') ? 'dark' : 'light');
+        }
+
+        // -------- 7. TAB SWITCHER --------
+        function switchTab(tab) {
+            ['summaries', 'flashcards', 'quiz'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+            });
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = active
+                    ? 'nav-tab px-4 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+                    : 'nav-tab px-4 py-1.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400';
+            });
+            document.querySelectorAll('.nav-tab-mobile').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = active
+                    ? 'nav-tab-mobile flex-1 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm'
+                    : 'nav-tab-mobile flex-1 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 text-slate-600 dark:text-slate-300';
+            });
+            lucide.createIcons();
+        }
+
+        // -------- 8. SUMMARIES TAB --------
+        function setChapterFilter(cat) {
+            currentChapterFilter = cat;
+            document.querySelectorAll('.ch-filter-btn').forEach(btn => {
+                const active = btn.dataset.filter === cat;
+                btn.className = active
+                    ? 'ch-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm whitespace-nowrap'
+                    : 'ch-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-indigo-400 whitespace-nowrap';
+            });
+            renderChapters();
+        }
+
+        function renderChapters() {
+            const query = (document.getElementById('chapterSearch').value || '').toLowerCase();
+            const grid = document.getElementById('chaptersGrid');
+            grid.innerHTML = '';
+
+            const filtered = chapters.filter(ch => {
+                const matchCat = currentChapterFilter === 'all' || ch.category === currentChapterFilter;
+                const matchQuery = ch.title.toLowerCase().includes(query)
+                    || ch.label.toLowerCase().includes(query)
+                    || ch.overview.toLowerCase().includes(query)
+                    || ch.tags.some(t => t.toLowerCase().includes(query));
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-14 text-slate-500 font-medium">No chapters match your search keyword.</div>`;
+                return;
+            }
+
+            filtered.forEach(ch => {
+                const isDone = reviewedChapters.includes(ch.id);
+                const card = document.createElement('div');
+                card.className = 'group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between';
+                card.innerHTML = `
+                    <div class="cursor-pointer" onclick="openDrawer(${ch.id})">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r ${ch.color} shadow-sm">${ch.label}</span>
+                            <button type="button" onclick="event.stopPropagation(); toggleChapterReview(${ch.id});" class="px-2.5 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 border transition-colors ${isDone
+                                ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300'
+                                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500 hover:border-emerald-400'}">
+                                <i data-lucide="${isDone ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i>
+                                ${isDone ? 'Reviewed' : 'Mark Reviewed'}
+                            </button>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors mb-1.5">${ch.title}</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">${ch.overview}</p>
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            ${ch.tags.map(tag => `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                    <button type="button" onclick="openDrawer(${ch.id})" class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-indigo-600 dark:text-indigo-400 w-full">
+                        <span>Open Chapter Summary</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function toggleChapterReview(id) {
+            if (reviewedChapters.includes(id)) {
+                reviewedChapters = reviewedChapters.filter(x => x !== id);
+            } else {
+                reviewedChapters.push(id);
+            }
+            localStorage.setItem('csce232_en_reviewed', JSON.stringify(reviewedChapters));
+            updateProgressUI();
+            renderChapters();
+            if (activeDrawerId === id) updateDrawerCompleteBtn();
+        }
+
+        function updateProgressUI() {
+            const count = reviewedChapters.length;
+            const total = chapters.length;
+            const pct = Math.round((count / total) * 100);
+            document.getElementById('navProgressText').textContent = `${count} / ${total} Chapters Reviewed`;
+            document.getElementById('heroProgressPct').textContent = `${pct}%`;
+            document.getElementById('heroProgressBar').style.width = `${pct}%`;
+            document.getElementById('heroProgressSub').textContent = count === total
+                ? 'All 10 chapters reviewed—great job! Ready for the exam.'
+                : `${count} / ${total} chapters marked as reviewed.`;
+        }
+
+        // -------- 9. SLIDE-OVER DRAWER --------
+        function openDrawer(id) {
+            const ch = chapters.find(c => c.id === id);
+            if (!ch) return;
+            activeDrawerId = id;
+            document.getElementById('drawerChNum').textContent = ch.label;
+            document.getElementById('drawerTitle').textContent = ch.title;
+            updateDrawerCompleteBtn();
+
+            let html = `
+                <div class="space-y-2.5">
+                    <h4 class="text-sm font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-2">
+                        <i data-lucide="list" class="w-4 h-4"></i> Key Concepts Summary
+                    </h4>
+                    <ul class="space-y-2.5 pl-5 list-disc marker:text-indigo-500 text-slate-700 dark:text-slate-300">
+                        ${ch.bullets.map(b => `<li>${b}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="space-y-2.5">
+                    <h4 class="text-sm font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-2">
+                        <i data-lucide="table" class="w-4 h-4"></i> ${ch.comparison.title}
+                    </h4>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                                <tr>${ch.comparison.headers.map(h => `<th class="p-3 font-bold">${h}</th>`).join('')}</tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                                ${ch.comparison.rows.map(r => `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">${r.map(cell => `<td class="p-3">${cell}</td>`).join('')}</tr>`).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-900/60 rounded-2xl p-4 space-y-2">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                        <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500"></i> Exam Key Takeaways
+                    </h4>
+                    <ul class="space-y-1.5 pl-4 list-disc text-xs sm:text-sm text-indigo-950 dark:text-indigo-100">
+                        ${ch.takeaways.map(t => `<li>${t}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            document.getElementById('drawerContent').innerHTML = html;
+            document.getElementById('drawerBackdrop').classList.remove('hidden');
+            document.getElementById('chapterDrawer').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawerBackdrop').classList.add('hidden');
+            document.getElementById('chapterDrawer').classList.add('hidden');
+            document.body.style.overflow = '';
+            activeDrawerId = null;
+        }
+
+        function toggleCurrentDrawerReview() {
+            if (activeDrawerId) toggleChapterReview(activeDrawerId);
+        }
+
+        function updateDrawerCompleteBtn() {
+            const isDone = reviewedChapters.includes(activeDrawerId);
+            const btn = document.getElementById('drawerCompleteBtn');
+            btn.className = isDone
+                ? 'px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border bg-emerald-600 text-white border-emerald-600'
+                : 'px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-300 dark:border-slate-700 hover:border-emerald-500';
+            btn.innerHTML = `<i data-lucide="${isDone ? 'check' : 'check-circle'}" class="w-3.5 h-3.5"></i> ${isDone ? 'Reviewed' : 'Mark as Reviewed'}`;
+            lucide.createIcons();
+        }
+
+        // -------- 10. DROPDOWN POPULATOR --------
+        function populateChapterDropdowns() {
+            const fcSel = document.getElementById('fcChapterSelect');
+            const qSel = document.getElementById('quizChapterSelect');
+            chapters.forEach(ch => {
+                const opt1 = document.createElement('option');
+                opt1.value = ch.num;
+                opt1.textContent = `${ch.num}: ${ch.title}`;
+                fcSel.appendChild(opt1);
+
+                const opt2 = document.createElement('option');
+                opt2.value = ch.num;
+                opt2.textContent = `${ch.num}: ${ch.title}`;
+                qSel.appendChild(opt2);
+            });
+        }
+
+        // -------- 11. FLASHCARDS LOGIC --------
+        function loadFlashcards() {
+            const val = document.getElementById('fcChapterSelect').value;
+            filteredCards = val === 'all' ? [...allFlashcards] : allFlashcards.filter(c => c.ch === val);
+            fcIndex = 0;
+            renderCard();
+        }
+
+        function renderCard() {
+            document.getElementById('flashcard').classList.remove('flipped');
+            const card = filteredCards[fcIndex];
+            if (!card) return;
+            document.getElementById('fcFront').textContent = card.front;
+            document.getElementById('fcBack').textContent = card.back;
+            document.getElementById('fcCounter').textContent = `Card ${fcIndex + 1} of ${filteredCards.length}`;
+            document.getElementById('fcBadge').textContent = card.ch;
+        }
+
+        function flipCard() {
+            document.getElementById('flashcard').classList.toggle('flipped');
+        }
+        function nextCard() {
+            fcIndex = (fcIndex + 1) % filteredCards.length;
+            renderCard();
+        }
+        function prevCard() {
+            fcIndex = (fcIndex - 1 + filteredCards.length) % filteredCards.length;
+            renderCard();
+        }
+        function shuffleCards() {
+            for (let i = filteredCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filteredCards[i], filteredCards[j]] = [filteredCards[j], filteredCards[i]];
+            }
+            fcIndex = 0;
+            renderCard();
+        }
+
+        // -------- 12. QUIZ LOGIC --------
+        function startQuiz() {
+            const val = document.getElementById('quizChapterSelect').value;
+            activeQuizList = val === 'all' ? [...quizQuestions] : quizQuestions.filter(q => q.ch === val);
+            qIndex = 0;
+            qScore = 0;
+            missedQuestions = [];
+            document.getElementById('quizScore').textContent = '0';
+            document.getElementById('quizCard').classList.remove('hidden');
+            document.getElementById('quizResult').classList.add('hidden');
+            document.getElementById('missedQuestionsContainer').classList.add('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            qAnswered = false;
+            const item = activeQuizList[qIndex];
+            document.getElementById('quizProgressText').textContent = `Question ${qIndex + 1} of ${activeQuizList.length}`;
+            document.getElementById('quizChapterTag').textContent = item.ch;
+            document.getElementById('quizProgressBar').style.width = `${((qIndex + 1) / activeQuizList.length) * 100}%`;
+            document.getElementById('quizQuestion').textContent = item.q;
+            document.getElementById('quizExplanation').classList.add('hidden');
+            document.getElementById('quizNextBtn').classList.add('hidden');
+
+            const optsDiv = document.getElementById('quizOptions');
+            optsDiv.innerHTML = '';
+            item.opts.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.onclick = () => selectOption(i);
+                btn.className = 'quiz-opt w-full text-left p-4 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 font-semibold text-sm sm:text-base transition-all flex items-center gap-3';
+                btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-extrabold flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span><span>${opt}</span>`;
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function selectOption(idx) {
+            if (qAnswered) return;
+            qAnswered = true;
+            const item = activeQuizList[qIndex];
+            const buttons = document.querySelectorAll('.quiz-opt');
+
+            buttons.forEach((b, i) => {
+                b.classList.remove('hover:border-indigo-500');
+                if (i === item.ans) {
+                    b.classList.add('bg-emerald-50', 'dark:bg-emerald-950/50', 'border-emerald-500', 'text-emerald-800', 'dark:text-emerald-300');
+                } else if (i === idx) {
+                    b.classList.add('bg-rose-50', 'dark:bg-rose-950/50', 'border-rose-500', 'text-rose-800', 'dark:text-rose-300');
+                }
+            });
+
+            if (idx === item.ans) {
+                qScore++;
+                document.getElementById('quizScore').textContent = qScore;
+            } else {
+                missedQuestions.push({ ...item, userChoice: idx });
+            }
+
+            const exp = document.getElementById('quizExplanation');
+            exp.innerHTML = `<strong>${idx === item.ans ? 'Correct!' : 'Incorrect.'}</strong> ${item.exp}`;
+            exp.className = `p-4 rounded-xl text-sm leading-relaxed border ${idx === item.ans
+                ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                : 'bg-rose-50/70 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'}`;
+            exp.classList.remove('hidden');
+
+            const nextBtn = document.getElementById('quizNextBtn');
+            nextBtn.innerHTML = `${qIndex + 1 === activeQuizList.length ? 'View Results' : 'Next Question'} <i data-lucide="arrow-right" class="w-4 h-4"></i>`;
+            nextBtn.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function nextQuestion() {
+            qIndex++;
+            if (qIndex >= activeQuizList.length) {
+                document.getElementById('quizCard').classList.add('hidden');
+                document.getElementById('quizResult').classList.remove('hidden');
+                const pct = Math.round((qScore / activeQuizList.length) * 100);
+                document.getElementById('finalScoreText').textContent = `You scored ${qScore} out of ${activeQuizList.length} (${pct}%)`;
+                document.getElementById('finalFeedbackText').textContent = pct >= 85
+                    ? 'Excellent mastery of CSCE 232 concepts! You are well prepared for the exam.'
+                    : pct >= 60
+                        ? 'Solid effort! Review the missed questions and key comparison tables to push higher.'
+                        : 'Keep practicing! Revisit the chapter summaries and flashcards, then retake the quiz.';
+                document.getElementById('reviewMissedBtn').classList.toggle('hidden', missedQuestions.length === 0);
+                lucide.createIcons();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function reviewMissedQuestions() {
+            const container = document.getElementById('missedQuestionsContainer');
+            container.innerHTML = `<h4 class="text-base font-extrabold text-slate-800 dark:text-slate-100">Missed Questions (${missedQuestions.length})</h4>` +
+                missedQuestions.map((m, idx) => `
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5 text-sm">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-800 dark:text-slate-100">${idx + 1}. ${m.q}</span>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 shrink-0 ml-2">${m.ch}</span>
+                        </div>
+                        <p class="text-rose-600 dark:text-rose-400 text-xs font-semibold">Your answer: ${m.opts[m.userChoice]}</p>
+                        <p class="text-emerald-600 dark:text-emerald-400 text-xs font-semibold">Correct answer: ${m.opts[m.ans]}</p>
+                        <p class="text-slate-600 dark:text-slate-300 text-xs pt-1">${m.exp}</p>
+                    </div>
+                `).join('');
+            container.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
